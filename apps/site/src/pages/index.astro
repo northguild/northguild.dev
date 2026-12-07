@@ -3,13 +3,27 @@ import Base from "../layouts/Base.astro";
 import Aurora from "../components/Aurora.astro";
 import RepoCard from "../components/RepoCard.astro";
 
-const organization = {
+// The WebSite node is what Google reads for the site name it shows in
+// results, instead of guessing one from the page title.
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "NorthGuild",
-  url: "https://northguild.dev/",
-  logo: "https://northguild.dev/logo.png",
-  sameAs: ["https://github.com/northguild"],
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://northguild.dev/#organization",
+      name: "NorthGuild",
+      url: "https://northguild.dev/",
+      logo: "https://northguild.dev/logo.png",
+      sameAs: ["https://github.com/northguild"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://northguild.dev/#website",
+      name: "NorthGuild",
+      url: "https://northguild.dev/",
+      publisher: { "@id": "https://northguild.dev/#organization" },
+    },
+  ],
 };
 
 // Descriptions are each package's own `package.json` `description`, verbatim.
@@ -31,7 +45,25 @@ const repos = [
 ];
 ---
 
-<Base title="NorthGuild" entrance jsonLd={organization}>
+<Base
+  title="NorthGuild: open-source developer tools, GMT and worktree"
+  description="Open-source tools for developers, built in the frigid north: GMT, Temporal-based date and time utilities, and worktree, a CLI for git worktrees."
+  entrance
+  jsonLd={structuredData}
+>
+  <!-- Fetch a docs page when the pointer rests on its link, so the click
+       opens it at once. Prefetch only, never prerender: the docs run their
+       own entrance, which should start when the page is actually shown. -->
+  <script type="speculationrules" is:inline>
+    {
+      "prefetch": [
+        {
+          "where": { "href_matches": ["/gmt/*", "/worktree/*"] },
+          "eagerness": "moderate"
+        }
+      ]
+    }
+  </script>
   <Aurora />
   <h1 class="ng-enter-text">NorthGuild</h1>
   <p class="intro ng-enter-text">Open-source tools for developers, built in the frigid north.</p>
