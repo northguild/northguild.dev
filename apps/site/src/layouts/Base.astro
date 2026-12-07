@@ -69,7 +69,14 @@ const ogAlt =
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={ogAlt} />
+    <meta name="theme-color" content="#03080c" />
+    <!-- Google Search shows no SVG favicon, so the .ico and the PNG come
+         too (scripts/build-icons.mjs draws them from favicon.svg). -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link
       rel="preload"
       href={fontUrl}

@@ -1,0 +1,6 @@
+# Cloudflare reads this file and applies it to the static assets; it is not served.
+# Every name under /_astro/ carries a hash of its contents, so a changed file gets a new
+# address and the old one can be cached for good. Everything else keeps Cloudflare's
+# default (max-age=0, must-revalidate), so a deploy shows at once.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
