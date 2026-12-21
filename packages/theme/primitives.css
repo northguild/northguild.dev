@@ -5,6 +5,8 @@
  */
 
 /* ---- Base glass surface — the one tinted layer ---- */
+/* The prefixed backdrop-filter goes first. Lightning CSS, the site's CSS
+   minifier, drops an unprefixed declaration that a prefixed one follows. */
 .gmt-glass {
   position: relative;
   /* stained glass wash — subtle teal tint, content shows through */
@@ -13,9 +15,9 @@
   border-radius: var(--gmt-radius-lg);
   corner-shape: bevel;
   padding: var(--gmt-space-4);
-  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate))
-    brightness(var(--gmt-brightness));
   -webkit-backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate))
+    brightness(var(--gmt-brightness));
+  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate))
     brightness(var(--gmt-brightness));
 }
 
@@ -29,8 +31,8 @@
   background: var(--gmt-glass-tint-subtle);
   border: 1px solid var(--gmt-hairline);
   border-radius: var(--gmt-radius-md);
-  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate));
   -webkit-backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate));
+  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate));
 }
 
 /* ---- Clear glass — the faintest ice frost + blur ----
@@ -40,8 +42,8 @@
  */
 .gmt-glass-clear {
   background: var(--gmt-glass-scrim);
-  backdrop-filter: blur(var(--gmt-blur));
   -webkit-backdrop-filter: blur(var(--gmt-blur));
+  backdrop-filter: blur(var(--gmt-blur));
 }
 
 /* ---- Hairline border gradient on two edges ---- */
@@ -126,10 +128,10 @@
 .gmt-glass-heavy {
   /* deeper stained glass wash */
   background: color(from var(--gmt-teal) srgb r g b / 0.18);
-  backdrop-filter: blur(var(--gmt-blur-heavy)) saturate(var(--gmt-saturate))
-    brightness(var(--gmt-brightness));
   -webkit-backdrop-filter: blur(var(--gmt-blur-heavy))
     saturate(var(--gmt-saturate)) brightness(var(--gmt-brightness));
+  backdrop-filter: blur(var(--gmt-blur-heavy)) saturate(var(--gmt-saturate))
+    brightness(var(--gmt-brightness));
 }
 
 

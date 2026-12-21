@@ -830,8 +830,8 @@ import "@northguild/theme/tokens-aurora.css";
     max-height: calc(100vh - 64px);
     max-height: calc(100dvh - 64px);
     /* The glass tint over a near-opaque void. The cards sit right behind
-       the panel, and the tint alone lets their text read through wherever
-       the browser skips the backdrop blur. */
+       the panel; the backdrop blur smears them, and the void keeps their
+       text from reading through where a browser does not blur. */
     background:
       linear-gradient(var(--gmt-glass-tint) 0 0),
       color(from var(--gmt-void) srgb r g b / 0.88);
@@ -846,15 +846,16 @@ import "@northguild/theme/tokens-aurora.css";
   }
   /* The panel itself does not scroll, so its glass edges stay put. The
      negative margin puts the scrollbar in the panel's padding. On a short
-     window the bar takes the theme's teal, as in the GMT docs, not the
-     browser's grey. */
+     window the bar is the theme's strong cyan border, not the browser's
+     grey: it is the only sign that the credits continue below, so it uses
+     the stronger border to stand out. */
   .sky-info-body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    scrollbar-color: var(--gmt-border) transparent;
+    scrollbar-color: var(--gmt-border-strong) transparent;
     margin-right: calc(-1 * var(--gmt-space-2));
     padding-right: var(--gmt-space-2);
   }
