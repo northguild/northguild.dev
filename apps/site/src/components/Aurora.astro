@@ -117,14 +117,14 @@ import "@northguild/theme/tokens-aurora.css";
             <span class="phase"></span>
           </li>
           <li class="note">
-            When each shows in this window, in your time zone<span class="zone"
+            When each is in view, in your time zone<span class="zone"
             ></span>.
           </li>
         </ul>
         <p>
-          It is always night here, but the stars, planets, moon and sun are
-          where they really are right now, above the real {site.ground}. The
-          aurora is simulated.
+          Always night, but the stars, planets, moon and sun are where they
+          are right now, above the real {site.ground}. Only the aurora is
+          simulated.
         </p>
         <dl>
           {site.credits.map(([what, source]) => (
@@ -829,6 +829,12 @@ import "@northguild/theme/tokens-aurora.css";
        follows mobile browser toolbars; vh is the fallback. */
     max-height: calc(100vh - 64px);
     max-height: calc(100dvh - 64px);
+    /* The glass tint over a near-opaque void. The cards sit right behind
+       the panel, and the tint alone lets their text read through wherever
+       the browser skips the backdrop blur. */
+    background:
+      linear-gradient(var(--gmt-glass-tint) 0 0),
+      color(from var(--gmt-void) srgb r g b / 0.88);
     color: var(--gmt-ice-dim);
     font-size: var(--gmt-text-xs);
     line-height: 1.5;
@@ -839,13 +845,16 @@ import "@northguild/theme/tokens-aurora.css";
     flex-direction: column;
   }
   /* The panel itself does not scroll, so its glass edges stay put. The
-     negative margin puts the scrollbar in the panel's padding. */
+     negative margin puts the scrollbar in the panel's padding. On a short
+     window the bar takes the theme's teal, as in the GMT docs, not the
+     browser's grey. */
   .sky-info-body {
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    scrollbar-color: var(--gmt-border) transparent;
     margin-right: calc(-1 * var(--gmt-space-2));
     padding-right: var(--gmt-space-2);
   }
