@@ -178,8 +178,10 @@ const links = [
     gap: 1rem;
   }
   /* Four icons and the wordmark overrun the 16px gutter on phones under
-     24rem. Each button's own 8px padding still keeps 16px between the
-     glyphs, so the gaps can go. */
+     24rem, so the gaps go. The theme's negative margin would then make
+     neighbouring buttons overlap, so each one swaps it for less padding:
+     the same 30px footprint, but each button's box and focus ring are its
+     own. */
   @media (max-width: 24rem) {
     .site-header {
       gap: 0.5rem;
@@ -187,6 +189,10 @@ const links = [
     .actions,
     nav {
       gap: 0;
+    }
+    .gmt-icon-button {
+      padding: 0.25em;
+      margin: 0;
     }
   }
   /* The icons in the shield's quiet ice rather than the theme's cyan: grey
