@@ -18,10 +18,14 @@ export default defineConfig({
   integrations: [sitemap()],
   vite: {
     define: { __OG_CARD_HASH__: JSON.stringify(ogCardHash) },
-    // Astro builds for "esnext", which gives the CSS minifier no browsers to
-    // aim at. It then keeps only the last of a prefixed/unprefixed pair, so
-    // the glass blur was lost outside Safari. With targets it keeps both.
-    // These are Vite's own defaults.
+    // Astro builds for "esnext", which gives the CSS minifier (Lightning CSS)
+    // no browsers to aim at. It then keeps only the last of a
+    // prefixed/unprefixed pair. These targets are Vite's own defaults.
+    // They are only half the fix: with targets, Lightning CSS still drops an
+    // unprefixed `backdrop-filter` written before its `-webkit-` twin, so
+    // packages/theme/primitives.css must keep `-webkit-` first. Change either
+    // one and the glass blur is lost: outside Safari without the order,
+    // in Safari before 18 without the targets.
     build: {
       cssTarget: [
         "chrome111",

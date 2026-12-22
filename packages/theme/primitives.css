@@ -2,11 +2,15 @@
  * Source: apps/dox/src/styles/gmt-primitives.css lines 13-95, 96-128, 129-138,
  * 139-201, 358-429, 430-451, 452-489, plus the reduced-motion reset from
  * gmt-controls.css lines 390-400 (gmt commit e043391c229709559cd443f86d6134cfa30ba9d6).
+ *
+ * One change from the source: here every `-webkit-backdrop-filter` comes before
+ * its `backdrop-filter`; GMT has them the other way round. Keep this order
+ * when copying from GMT again. Lightning CSS drops an unprefixed declaration
+ * written before its prefixed twin, and the glass then loses its blur outside
+ * Safari. The other half of the fix is `cssTarget` in apps/site/astro.config.mjs.
  */
 
 /* ---- Base glass surface — the one tinted layer ---- */
-/* The prefixed backdrop-filter goes first. Lightning CSS, the site's CSS
-   minifier, drops an unprefixed declaration that a prefixed one follows. */
 .gmt-glass {
   position: relative;
   /* stained glass wash — subtle teal tint, content shows through */
