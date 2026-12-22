@@ -2,6 +2,12 @@
  * Source: apps/dox/src/styles/gmt-primitives.css lines 13-95, 96-128, 129-138,
  * 139-201, 358-429, 430-451, 452-489, plus the reduced-motion reset from
  * gmt-controls.css lines 390-400 (gmt commit e043391c229709559cd443f86d6134cfa30ba9d6).
+ *
+ * One change from the source: here every `-webkit-backdrop-filter` comes before
+ * its `backdrop-filter`; GMT has them the other way round. Keep this order
+ * when copying from GMT again. Lightning CSS drops an unprefixed declaration
+ * written before its prefixed twin, and the glass then loses its blur outside
+ * Safari. The other half of the fix is `cssTarget` in apps/site/astro.config.mjs.
  */
 
 /* ---- Base glass surface — the one tinted layer ---- */
@@ -13,9 +19,9 @@
   border-radius: var(--gmt-radius-lg);
   corner-shape: bevel;
   padding: var(--gmt-space-4);
-  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate))
-    brightness(var(--gmt-brightness));
   -webkit-backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate))
+    brightness(var(--gmt-brightness));
+  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate))
     brightness(var(--gmt-brightness));
 }
 
@@ -29,8 +35,8 @@
   background: var(--gmt-glass-tint-subtle);
   border: 1px solid var(--gmt-hairline);
   border-radius: var(--gmt-radius-md);
-  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate));
   -webkit-backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate));
+  backdrop-filter: blur(var(--gmt-blur)) saturate(var(--gmt-saturate));
 }
 
 /* ---- Clear glass — the faintest ice frost + blur ----
@@ -40,8 +46,8 @@
  */
 .gmt-glass-clear {
   background: var(--gmt-glass-scrim);
-  backdrop-filter: blur(var(--gmt-blur));
   -webkit-backdrop-filter: blur(var(--gmt-blur));
+  backdrop-filter: blur(var(--gmt-blur));
 }
 
 /* ---- Hairline border gradient on two edges ---- */
@@ -126,10 +132,10 @@
 .gmt-glass-heavy {
   /* deeper stained glass wash */
   background: color(from var(--gmt-teal) srgb r g b / 0.18);
-  backdrop-filter: blur(var(--gmt-blur-heavy)) saturate(var(--gmt-saturate))
-    brightness(var(--gmt-brightness));
   -webkit-backdrop-filter: blur(var(--gmt-blur-heavy))
     saturate(var(--gmt-saturate)) brightness(var(--gmt-brightness));
+  backdrop-filter: blur(var(--gmt-blur-heavy)) saturate(var(--gmt-saturate))
+    brightness(var(--gmt-brightness));
 }
 
 

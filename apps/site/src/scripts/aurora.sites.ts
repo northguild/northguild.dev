@@ -117,15 +117,14 @@ export const SITES: Site[] = [
 ];
 
 /** Credits that hold for every site. */
+// Each fits one line of the info panel, so the panel fits a laptop screen
+// without scrolling.
 export const SKY_CREDITS: [string, string][] = [
-  ["Stars", "Yale Bright Star Catalogue, 5th revised edition (CDS V/50)."],
+  ["Stars", "Yale Bright Star Catalogue (CDS V/50)."],
   ["Moon", "NASA's Scientific Visualization Studio."],
-  [
-    "Planets",
-    "JPL Keplerian elements for approximate positions (E. M. Standish).",
-  ],
+  ["Planets", "JPL Keplerian elements (E. M. Standish)."],
   ["Star names", "IAU Catalog of Star Names (IAU WGSN)."],
-  ["Figures", "Constellation lines from d3-celestial (Olaf Frohn)."],
+  ["Figures", "d3-celestial constellations (Olaf Frohn)."],
 ];
 
 const POINTS = [
