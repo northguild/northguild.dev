@@ -9,10 +9,15 @@ import { DISCORD } from "../data/links";
 // had a pull request merged most recently in one of these repos leads
 // (scripts/owner-order.ts), and until GitHub answers the order is random.
 // Each owner's GitHub avatar comes from github.com, so a new photo shows
-// without a deploy. The display name is the one on their GitHub profile.
+// without a deploy. The display name and location are the ones on their
+// GitHub profile, written as they are there.
 const owners = [
-  { name: "Craig of House Curtis", login: "craig-o-curtis" },
-  { name: "Baldur Páll Hólmgeirsson", login: "baldurpan" },
+  { name: "Craig of House Curtis", login: "craig-o-curtis", location: "Finland" },
+  {
+    name: "Baldur Páll Hólmgeirsson",
+    login: "baldurpan",
+    location: "Ísafjörður, Iceland",
+  },
 ];
 
 const REPOS = [
@@ -55,6 +60,7 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
             />
             <div>
               <p class="name">{o.name}</p>
+              <p class="location">{o.location}</p>
               <a
                 class="gmt-sonar-focus"
                 href={`https://github.com/${o.login}`}
@@ -314,6 +320,11 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
   .name {
     margin: 0;
     color: var(--gmt-ice);
+    overflow-wrap: anywhere;
+  }
+  .location {
+    margin: 0;
+    color: var(--gmt-ice-dim);
     overflow-wrap: anywhere;
   }
   .owner a {

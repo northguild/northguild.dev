@@ -32,10 +32,11 @@ the home page's, so switching the site on either page also switches the other.
 1. **About NorthGuild** (the page title), then one line: "NorthGuild builds
    open-source tools for developers."
 2. **Who we are**: one card per owner, side by side, narrowing to one column.
-   Each card has the GitHub avatar, the display name from the GitHub profile,
-   and the @login linked to the profile:
-   - Craig of House Curtis, `craig-o-curtis`
-   - Baldur Páll Hólmgeirsson, `baldurpan`
+   Each card has the GitHub avatar, the display name and location from the
+   GitHub profile, written as they are there, and the @login linked to the
+   profile:
+   - Craig of House Curtis, Finland, `craig-o-curtis`
+   - Baldur Páll Hólmgeirsson, Ísafjörður, Iceland, `baldurpan`
 
    The owners are equal partners, so neither is always first. The owner
    whose pull request was merged most recently, in northguild.dev, GMT or
