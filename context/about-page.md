@@ -6,9 +6,10 @@ only the project list.
 
 ## The header heart
 
-The heart in the header opens `/about/` in the same tab. Its label and tooltip
-are "About and sponsor", and it carries `aria-current="page"` on the About
-page itself. It no longer goes to Open Collective; `.github/FUNDING.yml` still
+The heart in the header opens `/about/` in the same tab. It comes first of the
+header icons: the heart, GitHub, Discord, then the Settings gear. Its label and
+tooltip are "About and sponsor", and it carries `aria-current="page"` on the
+About page itself. It no longer goes to Open Collective; `.github/FUNDING.yml` still
 does, for GitHub's Sponsor button. The NorthGuild wordmark beside the logo
 links back to `/` and carries `aria-current="page"` on the home page.
 
