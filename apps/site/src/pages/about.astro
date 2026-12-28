@@ -1,0 +1,376 @@
+---
+import Base from "../layouts/Base.astro";
+import Aurora from "../components/Aurora.astro";
+import RepoCard from "../components/RepoCard.astro";
+import { PROJECTS } from "../data/projects";
+import { DISCORD } from "../data/links";
+
+// The two owners are equal partners, so neither is always first: whoever
+// had a pull request merged most recently in one of these repos leads
+// (scripts/owner-order.ts), and until GitHub answers the order is random.
+// Each owner's GitHub avatar comes from github.com, so a new photo shows
+// without a deploy. The display name is the one on their GitHub profile.
+const owners = [
+  { name: "Craig of House Curtis", login: "craig-o-curtis" },
+  { name: "Baldur Páll Hólmgeirsson", login: "baldurpan" },
+];
+
+const REPOS = [
+  "northguild/northguild.dev",
+  ...PROJECTS.map((p) => new URL(p.githubHref).pathname.slice(1)),
+];
+
+const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
+---
+
+<Base
+  title="About NorthGuild: who we are and how to sponsor us"
+  description="Who builds NorthGuild's open-source tools, and how to sponsor the work through Open Collective, with Open Source Europe as our fiscal host."
+  entrance
+  skyPair
+>
+  <Aurora />
+  <h1 class="ng-enter-text">About NorthGuild</h1>
+  <p class="intro ng-enter-text">
+    NorthGuild builds open-source tools for developers.
+  </p>
+
+  <section aria-labelledby="who">
+    <h2 id="who" class="ng-enter-text">Who we are</h2>
+    <ul class="owners" data-repos={REPOS.join(" ")}>
+      {
+        owners.map((o) => (
+          <li
+            class="gmt-glass owner ng-enter-pane"
+            data-ng-target="card"
+            data-login={o.login}
+          >
+            <img
+              src={`https://github.com/${o.login}.png?size=192`}
+              alt=""
+              width="96"
+              height="96"
+              loading="lazy"
+              decoding="async"
+            />
+            <div>
+              <p class="name">{o.name}</p>
+              <a
+                class="gmt-sonar-focus"
+                href={`https://github.com/${o.login}`}
+              >
+                @{o.login}
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <script is:inline>
+      "use strict";
+      // Shuffles the owners before the first paint, so no one is first by
+      // default while GitHub is asked who merged last (scripts/owner-order.ts).
+      {
+        const list = document.currentScript.previousElementSibling;
+        const owners = Array.from(list.children);
+        for (let i = owners.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [owners[i], owners[j]] = [owners[j], owners[i]];
+        }
+        list.append(...owners);
+      }
+    </script>
+  </section>
+  <script>
+    import { orderOwnersByLatestMerge } from "../scripts/owner-order";
+
+    // Run once for each time the page is shown. The router can bring the
+    // page in after this script first ran, or before it loads.
+    function orderOwners(): void {
+      const owners = document.querySelector<HTMLElement>(".owners");
+      if (!owners || "ordered" in owners.dataset) return;
+      owners.dataset.ordered = "";
+      void orderOwnersByLatestMerge(owners);
+    }
+    orderOwners();
+    document.addEventListener("astro:page-load", orderOwners);
+  </script>
+
+  <section aria-labelledby="sponsor">
+    <h2 id="sponsor" class="ng-enter-text">Sponsor us</h2>
+    <div class="gmt-glass sponsor ng-enter-pane" data-ng-target="card">
+      <div class="sponsor-text">
+        <p>
+          The best way to support our work is to sponsor us on Open
+          Collective. Every sponsorship goes through Open Source Europe, our
+          fiscal host, and is shown in public on our Open Collective page.
+        </p>
+        <p>
+          <a class="gmt-button gmt-sonar-focus" href={OPEN_COLLECTIVE}>
+            Sponsor NorthGuild on Open Collective
+          </a>
+        </p>
+      </div>
+      {/* Open Source Europe's own white logo from opensourceeurope.org/brand,
+          unchanged, as its guidelines ask for dark backgrounds. The padding
+          is its clear space: wider than one of its dots. */}
+      <a
+        class="host gmt-sonar-focus"
+        href="https://www.opensourceeurope.org/"
+      >
+        <img
+          src="/brand/ose-logo-white.svg"
+          alt="Open Source Europe, our fiscal host"
+          width="200"
+          height="74"
+        />
+      </a>
+    </div>
+  </section>
+
+  <section aria-labelledby="help">
+    <h2 id="help" class="ng-enter-text">Other ways to help</h2>
+    <div class="ways">
+      <div class="gmt-glass way ng-enter-pane" data-ng-target="card">
+        <h3>Star us on GitHub</h3>
+        <p>
+          Stars are how people find a project on GitHub. Now that agents do
+          much of the browsing, fewer people visit a repo and star it, so
+          every star helps us a lot.
+        </p>
+        <p class="actions">
+          {
+            PROJECTS.map((p) => (
+              <a class="gmt-button gmt-sonar-focus" href={p.githubHref}>
+                Star {p.name}
+              </a>
+            ))
+          }
+        </p>
+      </div>
+      <div class="gmt-glass way ng-enter-pane" data-ng-target="card">
+        <h3>Tell a friend</h3>
+        <p>
+          Know someone who works with dates and times, or with git
+          worktrees? Send them our way.
+        </p>
+        <p class="actions">
+          <button
+            class="gmt-button gmt-sonar-focus"
+            type="button"
+            data-share="https://northguild.dev/"
+          >
+            Share NorthGuild
+          </button>
+          <span class="share-status" role="status"></span>
+        </p>
+      </div>
+      <div class="gmt-glass way ng-enter-pane" data-ng-target="card">
+        <h3>Join our Discord</h3>
+        <p>
+          Ask questions, tell us what you are building, and hear about new
+          releases first.
+        </p>
+        <p class="actions">
+          <a class="gmt-button gmt-sonar-focus" href={DISCORD}>
+            Join the Discord
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+  <script>
+    // Shares the site through the device's own share sheet, or copies the
+    // link where there is none. One listener for every time the page is
+    // shown, since the router swaps the button in and out.
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLElement>("[data-share]");
+      const url = button?.dataset.share;
+      if (!button || !url) return;
+      const status = button.parentElement?.querySelector(".share-status");
+      if (navigator.share) {
+        navigator.share({ title: "NorthGuild", url }).catch(() => {});
+        return;
+      }
+      navigator.clipboard.writeText(url).then(
+        () => {
+          if (status) status.textContent = "Link copied";
+        },
+        () => {
+          if (status) status.textContent = url;
+        },
+      );
+    });
+  </script>
+
+  <section aria-labelledby="projects">
+    <h2 id="projects" class="ng-enter-text">Our projects</h2>
+    <div class="grid">
+      {PROJECTS.map((p) => <RepoCard {...p} />)}
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* As on the home page: Huginn's fly-in draws each block in as he reaches
+     it (Aurora.astro), and without it the entrance (`.ng-enter-*`,
+     Base.astro) plays down the page after the header, landing as the sky's
+     own fade-in (1.6s) finishes. */
+  h1 {
+    --ng-delay: 0.25s;
+  }
+  .intro {
+    --ng-delay: 0.55s;
+  }
+  #who {
+    --ng-delay: 0.75s;
+  }
+  .owner {
+    --ng-delay: 0.9s;
+  }
+  #sponsor {
+    --ng-delay: 1.05s;
+  }
+  .sponsor {
+    --ng-delay: 1.15s;
+  }
+  #help {
+    --ng-delay: 1.25s;
+  }
+  .way {
+    --ng-delay: 1.35s;
+  }
+  #projects {
+    --ng-delay: 1.45s;
+  }
+  .grid > :global(*) {
+    --ng-delay: 1.55s;
+  }
+  /* The sky only answers the pointer over bare page (Aurora.astro,
+     `isBareSky`), so each line of text is only as wide as itself, and the
+     lists let the pointer through their gaps to the sky behind. */
+  h1,
+  h2,
+  .intro {
+    inline-size: fit-content;
+  }
+  .owners,
+  .ways,
+  .grid {
+    pointer-events: none;
+  }
+  .owners > :global(*),
+  .ways > :global(*),
+  .grid > :global(*) {
+    pointer-events: auto;
+  }
+  section {
+    margin-top: 2.5rem;
+  }
+  h2 {
+    font-size: 1.25rem;
+    margin: 0 0 1rem;
+  }
+  .owners {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .owners,
+  .ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+  .owner,
+  .sponsor,
+  .way {
+    --gmt-blur: 4px;
+    border: 1px solid var(--gmt-border);
+  }
+  .owner {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  /* The avatar in the same bevelled shape as the panels. */
+  .owner img {
+    flex: none;
+    inline-size: 4rem;
+    block-size: 4rem;
+    border-radius: var(--gmt-radius-sm);
+    corner-shape: bevel;
+    background: var(--gmt-fill-subtle);
+  }
+  .name {
+    margin: 0;
+    color: var(--gmt-ice);
+    overflow-wrap: anywhere;
+  }
+  .owner a {
+    overflow-wrap: anywhere;
+  }
+  .sponsor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .sponsor-text {
+    flex: 1 1 20rem;
+  }
+  .sponsor-text p,
+  .way p {
+    margin: 0 0 1rem;
+    color: var(--gmt-ice-dim);
+  }
+  .sponsor-text p:last-child {
+    margin: 0;
+  }
+  /* Each way to help: its words, then its buttons along the bottom. */
+  .way {
+    display: flex;
+    flex-direction: column;
+  }
+  .way h3 {
+    margin: 0 0 0.75rem;
+    font-size: 1.25rem;
+    color: var(--gmt-ice);
+  }
+  .way .actions {
+    margin: auto 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .gmt-button {
+    display: inline-block;
+    padding: 0.4rem 1rem;
+    color: var(--gmt-ice);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .share-status {
+    color: var(--gmt-ice-dim);
+    overflow-wrap: anywhere;
+  }
+  .host {
+    display: block;
+    padding: 1rem;
+  }
+  .host img {
+    display: block;
+    inline-size: 200px;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1rem;
+  }
+</style>
