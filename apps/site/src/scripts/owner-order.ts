@@ -3,7 +3,8 @@
 // anyone else do not count. The page asks GitHub in the browser because this
 // site only rebuilds when its own repo changes: an order fixed at build time
 // would go stale on every merge in GMT or worktree. Until GitHub answers, or
-// if it never does, the random order the page drew stays.
+// if it never does, the random order the page drew stays. Each owner's
+// location is read from their profile the same way.
 
 interface PullRequest {
   merged_at: string | null;
@@ -28,35 +29,69 @@ async function latestMerges(
   return latest;
 }
 
-/** The repo's 30 most recently updated closed pull requests, or none. A
-    reply is kept for the session: GitHub allows 60 unsigned requests an
-    hour per address, and the page asks three each time it is shown. */
-async function closedPullRequests(repo: string): Promise<PullRequest[]> {
-  const key = `northguild.pulls.${repo}`;
+/** GitHub's reply to `path`, cut down by `pick`, or null. A reply is kept
+    for the session: GitHub allows 60 unsigned requests an hour per address,
+    and the page asks five each time it is shown. */
+async function fromGitHub<T>(
+  path: string,
+  pick: (body: unknown) => T | null,
+): Promise<T | null> {
+  const key = `northguild.github.${path}`;
   try {
     const kept = sessionStorage.getItem(key);
-    if (kept) return JSON.parse(kept) as PullRequest[];
+    if (kept) return JSON.parse(kept) as T;
   } catch {}
   try {
-    const response = await fetch(
-      `https://api.github.com/repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=30`,
-      { headers: { Accept: "application/vnd.github+json" } },
-    );
-    if (!response.ok) return [];
-    const body: unknown = await response.json();
-    if (!Array.isArray(body)) return [];
-    // Only what the order needs.
-    const pulls = (body as PullRequest[]).map((pull) => ({
-      merged_at: pull.merged_at,
-      user: pull.user ? { login: pull.user.login } : null,
-    }));
+    const response = await fetch(`https://api.github.com/${path}`, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!response.ok) return null;
+    const value = pick(await response.json());
+    if (value === null) return null;
     try {
-      sessionStorage.setItem(key, JSON.stringify(pulls));
+      sessionStorage.setItem(key, JSON.stringify(value));
     } catch {}
-    return pulls;
+    return value;
   } catch {
-    return [];
+    return null;
   }
+}
+
+/** The repo's 30 most recently updated closed pull requests, or none. */
+async function closedPullRequests(repo: string): Promise<PullRequest[]> {
+  const pulls = await fromGitHub(
+    `repos/${repo}/pulls?state=closed&sort=updated&direction=desc&per_page=30`,
+    (body) =>
+      Array.isArray(body)
+        ? // Only what the order needs.
+          (body as PullRequest[]).map((pull) => ({
+            merged_at: pull.merged_at,
+            user: pull.user ? { login: pull.user.login } : null,
+          }))
+        : null,
+  );
+  return pulls ?? [];
+}
+
+/** Each owner's location as their GitHub profile has it now. The page is
+    built with the one it had then, which stays if GitHub does not answer;
+    a profile with no location hides the line. */
+export async function showOwnerLocations(list: HTMLElement): Promise<void> {
+  const items = Array.from(list.querySelectorAll<HTMLElement>("[data-login]"));
+  await Promise.all(
+    items.map(async (item) => {
+      const login = item.dataset.login ?? "";
+      const line = item.querySelector<HTMLElement>(".location");
+      const profile = await fromGitHub(`users/${login}`, (body) =>
+        body !== null && typeof body === "object" && "location" in body
+          ? { location: typeof body.location === "string" ? body.location : "" }
+          : null,
+      );
+      if (!line || !profile) return;
+      line.textContent = profile.location;
+      line.hidden = profile.location === "";
+    }),
+  );
 }
 
 export async function orderOwnersByLatestMerge(

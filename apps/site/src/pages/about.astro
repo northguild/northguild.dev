@@ -10,10 +10,11 @@ import { DISCORD } from "../data/links";
 // had a pull request merged most recently in one of these repos leads
 // (scripts/owner-order.ts), and until GitHub answers the order is random.
 // Each owner's GitHub avatar comes from github.com, so a new photo shows
-// without a deploy. The display name and location are the ones on their
-// GitHub profile, written as they are there.
+// without a deploy. The display name is the one on their GitHub profile.
+// The location is the profile's when the page was built; the browser
+// swaps in the profile's current one (scripts/owner-order.ts).
 const owners = [
-  { name: "Craig of House Curtis", login: "craig-o-curtis", location: "Finland" },
+  { name: "Craig of House Curtis", login: "craig-o-curtis", location: "Espoo, Finland" },
   {
     name: "Baldur Páll Hólmgeirsson",
     login: "baldurpan",
@@ -91,18 +92,22 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
     </script>
   </section>
   <script>
-    import { orderOwnersByLatestMerge } from "../scripts/owner-order";
+    import {
+      orderOwnersByLatestMerge,
+      showOwnerLocations,
+    } from "../scripts/owner-order";
 
     // Run once for each time the page is shown. The router can bring the
     // page in after this script first ran, or before it loads.
-    function orderOwners(): void {
+    function showOwners(): void {
       const owners = document.querySelector<HTMLElement>(".owners");
       if (!owners || "ordered" in owners.dataset) return;
       owners.dataset.ordered = "";
       void orderOwnersByLatestMerge(owners);
+      void showOwnerLocations(owners);
     }
-    orderOwners();
-    document.addEventListener("astro:page-load", orderOwners);
+    showOwners();
+    document.addEventListener("astro:page-load", showOwners);
   </script>
 
   <section aria-labelledby="sponsor">

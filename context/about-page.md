@@ -34,10 +34,14 @@ the home page's, so switching the site on either page also switches the other.
    open-source tools for developers."
 2. **Who we are**: one card per owner, side by side, narrowing to one column.
    Each card has the GitHub avatar, the display name and location from the
-   GitHub profile, written as they are there, and the @login linked to the
-   profile:
-   - Craig of House Curtis, Finland, `craig-o-curtis`
+   GitHub profile, and the @login linked to the profile:
+   - Craig of House Curtis, Espoo, Finland, `craig-o-curtis`
    - Baldur Páll Hólmgeirsson, Ísafjörður, Iceland, `baldurpan`
+
+   The page is built with each location as the profile had it then, and the
+   browser swaps in the profile's current one, so a change on GitHub shows
+   without a deploy. If GitHub does not answer, the built one stays; a
+   profile with no location hides the line.
 
    The owners are equal partners, so neither is always first. The owner
    whose pull request was merged most recently, in northguild.dev, GMT or
