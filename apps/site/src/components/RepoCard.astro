@@ -1,4 +1,6 @@
 ---
+import ExternalLink from "./ExternalLink.astro";
+
 interface Props {
   name: string;
   description: string;
@@ -7,7 +9,13 @@ interface Props {
   /** Position in the list, for the page's staggered entrance. */
   order?: number;
 }
-const { name, description, docsHref, githubHref, order = 0 } = Astro.props;
+const {
+  name,
+  description,
+  docsHref,
+  githubHref,
+  order = 0,
+} = Astro.props;
 // Where the docs sit on this site ("/gmt/"): coming back from any page under
 // it, Huginn flies home from this card's side (Aurora.astro).
 const docsPath = new URL(docsHref, Astro.site).pathname;
@@ -22,11 +30,12 @@ const docsPath = new URL(docsHref, Astro.site).pathname;
   <h2>{name}</h2>
   <p>{description}</p>
   <div class="links">
-    <!-- The docs are their own site: a full page load. -->
-    <a class="gmt-button gmt-sonar-focus" href={docsHref} data-astro-reload
-      >Docs</a
-    >
-    <a class="gmt-button gmt-sonar-focus" href={githubHref}>GitHub</a>
+    <ExternalLink class="gmt-button gmt-sonar-focus" href={docsHref}>
+      Docs
+    </ExternalLink>
+    <ExternalLink class="gmt-button gmt-sonar-focus" href={githubHref}>
+      GitHub
+    </ExternalLink>
   </div>
 </article>
 

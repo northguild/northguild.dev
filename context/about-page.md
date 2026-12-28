@@ -19,7 +19,8 @@ The two pages move in place (Astro's `ClientRouter`, `Base.astro`). The
 header, the sky and Huginn stay as they are. The page's content, project cards
 included, draws out the way it came in, its aurora entrance played backwards,
 then the next page's content draws in by the same entrance. Every other link,
-the docs included, loads its page as usual.
+the docs included, opens in a new tab (`ExternalLink.astro`), and tells screen
+readers so.
 
 The About page draws the other of the two sky sites (`skyPair`), so the sky
 cross-fades from one site to the other over 1.6 seconds while Huginn flies on.

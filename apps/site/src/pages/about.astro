@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Aurora from "../components/Aurora.astro";
 import RepoCard from "../components/RepoCard.astro";
+import ExternalLink from "../components/ExternalLink.astro";
 import { PROJECTS } from "../data/projects";
 import { DISCORD } from "../data/links";
 
@@ -61,12 +62,12 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
             <div>
               <p class="name">{o.name}</p>
               <p class="location">{o.location}</p>
-              <a
+              <ExternalLink
                 class="gmt-sonar-focus"
                 href={`https://github.com/${o.login}`}
               >
                 @{o.login}
-              </a>
+              </ExternalLink>
             </div>
           </li>
         ))
@@ -114,15 +115,15 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
           fiscal host, and is shown in public on our Open Collective page.
         </p>
         <p>
-          <a class="gmt-button gmt-sonar-focus" href={OPEN_COLLECTIVE}>
+          <ExternalLink class="gmt-button gmt-sonar-focus" href={OPEN_COLLECTIVE}>
             Sponsor NorthGuild on Open Collective
-          </a>
+          </ExternalLink>
         </p>
       </div>
       {/* Open Source Europe's own white logo from opensourceeurope.org/brand,
           unchanged, as its guidelines ask for dark backgrounds. The padding
           is its clear space: wider than one of its dots. */}
-      <a
+      <ExternalLink
         class="host gmt-sonar-focus"
         href="https://www.opensourceeurope.org/"
       >
@@ -132,7 +133,7 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
           width="200"
           height="74"
         />
-      </a>
+      </ExternalLink>
     </div>
   </section>
 
@@ -149,9 +150,9 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
         <p class="actions">
           {
             PROJECTS.map((p) => (
-              <a class="gmt-button gmt-sonar-focus" href={p.githubHref}>
+              <ExternalLink class="gmt-button gmt-sonar-focus" href={p.githubHref}>
                 Star {p.name}
-              </a>
+              </ExternalLink>
             ))
           }
         </p>
@@ -180,9 +181,9 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
           releases first.
         </p>
         <p class="actions">
-          <a class="gmt-button gmt-sonar-focus" href={DISCORD}>
+          <ExternalLink class="gmt-button gmt-sonar-focus" href={DISCORD}>
             Join the Discord
-          </a>
+          </ExternalLink>
         </p>
       </div>
     </div>
