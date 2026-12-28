@@ -18,9 +18,9 @@ links back to `/` and carries `aria-current="page"` on the home page.
 The two pages move in place (Astro's `ClientRouter`, `Base.astro`). The
 header, the sky and Huginn stay as they are. The page's content, project cards
 included, draws out the way it came in, its aurora entrance played backwards,
-then the next page's content draws in by the same entrance. Every other link,
-the docs included, opens in a new tab (`ExternalLink.astro`), and tells screen
-readers so.
+then the next page's content draws in by the same entrance. The links to the
+docs, on the project cards and in the sky panel, load them in the same tab. Every other link opens in a new tab
+(`ExternalLink.astro`), and tells screen readers so.
 
 The About page draws the other of the two sky sites (`skyPair`), so the sky
 cross-fades from one site to the other over 1.6 seconds while Huginn flies on.

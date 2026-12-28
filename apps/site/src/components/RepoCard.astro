@@ -30,9 +30,10 @@ const docsPath = new URL(docsHref, Astro.site).pathname;
   <h2>{name}</h2>
   <p>{description}</p>
   <div class="links">
-    <ExternalLink class="gmt-button gmt-sonar-focus" href={docsHref}>
+    <!-- The docs are their own site: a full page load, in this tab. -->
+    <a class="gmt-button gmt-sonar-focus" href={docsHref} data-astro-reload>
       Docs
-    </ExternalLink>
+    </a>
     <ExternalLink class="gmt-button gmt-sonar-focus" href={githubHref}>
       GitHub
     </ExternalLink>
