@@ -61,6 +61,12 @@ const OSM: [string, string] = [
   "© OpenStreetMap contributors (ODbL).",
 ];
 
+/** The site the About page draws when home draws `i`, and back: the other
+    of the two. */
+export function otherSite(i: number): number {
+  return SITES.length - 1 - i;
+}
+
 export const SITES: Site[] = [
   {
     id: "isafjordur",

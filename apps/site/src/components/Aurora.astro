@@ -13,12 +13,16 @@ import { version as gmtVersion } from "../../node_modules/@northguild/gmt/packag
 import "@northguild/theme/tokens-aurora.css";
 ---
 
-<div class="aurora" aria-hidden="true">
+<!-- Kept between the home and About pages (Base.astro), so the sky and
+     Huginn carry on as they are. It cross-fades with the page under it, from
+     one site to the other. -->
+<div class="aurora" aria-hidden="true" transition:persist="sky">
   <canvas></canvas>
 </div>
 <!-- The hovered star's constellation, traced out from it over the sky and
      under the page's cards. -->
-<svg class="sky-lines" aria-hidden="true"></svg>
+<svg class="sky-lines" aria-hidden="true" transition:persist="sky-lines"
+></svg>
 
 <!-- A faint info glyph, shown once the sky is running. It opens the details
      and credits for whichever site this visit drew. -->
@@ -28,6 +32,7 @@ import "@northguild/theme/tokens-aurora.css";
   popovertarget="sky-info"
   aria-label="About this sky"
   hidden
+  transition:persist="sky-info-button"
 >
   <svg
     viewBox="0 0 24 24"
@@ -43,8 +48,19 @@ import "@northguild/theme/tokens-aurora.css";
 </button>
 <!-- Names the sun, moon, planet or star under the pointer (or a tap). The
      popover covers the same for screen readers. -->
-<div class="sky-tip gmt-glass-subtle" aria-hidden="true" hidden></div>
-<div id="sky-info" class="sky-info gmt-glass" popover>
+<div
+  class="sky-tip gmt-glass-subtle"
+  aria-hidden="true"
+  hidden
+  transition:persist="sky-tip"
+>
+</div>
+<div
+  id="sky-info"
+  class="sky-info gmt-glass"
+  popover
+  transition:persist="sky-info"
+>
   <div class="sky-sites" role="group" aria-label="Seen from">
     {
       SITES.map((site, i) => (
@@ -148,7 +164,7 @@ import "@northguild/theme/tokens-aurora.css";
     }
   </dl>
   <p class="sky-footer">
-    Site runs on <a href="/gmt/">@northguild/gmt</a> v{gmtVersion}
+    Site runs on <a href="/gmt/" data-astro-reload>@northguild/gmt</a> v{gmtVersion}
   </p>
   </div>
 </div>
@@ -162,6 +178,7 @@ import "@northguild/theme/tokens-aurora.css";
     SkyLine,
     WorkerMessage,
   } from "../scripts/aurora.worker";
+  import { otherSite } from "../scripts/aurora.sites";
   import { cue, HUGINN_EVENT, PLACE_EVENT } from "../scripts/sound/cue";
   import { onSoundChange, readSound } from "../scripts/sound/settings";
 
@@ -184,6 +201,15 @@ import "@northguild/theme/tokens-aurora.css";
   // browser's time zone (Finland: Helsinki, Iceland: Ísafjörður, else at
   // random) and reports it.
   const SITE_KEY = "northguild.sky.site";
+  // The site the worker drew this visit, kept for the session so a reload
+  // or the other page does not draw again. Both keys hold the home page's
+  // site: the About page (`data-sky-pair`, Base.astro) draws the other one.
+  const DRAWN_KEY = "northguild.sky.drawn";
+  let pair = "skyPair" in document.documentElement.dataset;
+  // The home page's site for the site drawn here, and back.
+  function homeSite(drawn: number): number {
+    return pair ? otherSite(drawn) : drawn;
+  }
   const sections = [
     ...document.querySelectorAll<HTMLElement>("#sky-info [data-site]"),
   ];
@@ -192,12 +218,16 @@ import "@northguild/theme/tokens-aurora.css";
   // blocked or throw (private windows, blocked site data).
   function storedSite(): number {
     try {
-      return ids.indexOf(localStorage.getItem(SITE_KEY) ?? "");
+      const kept = ids.indexOf(localStorage.getItem(SITE_KEY) ?? "");
+      return kept >= 0
+        ? kept
+        : ids.indexOf(sessionStorage.getItem(DRAWN_KEY) ?? "");
     } catch {
       return -1;
     }
   }
-  const chosen = storedSite();
+  const home = storedSite();
+  const chosen = home < 0 ? -1 : homeSite(home);
   let site = Math.max(chosen, 0);
   const choices = [
     ...document.querySelectorAll<HTMLButtonElement>(".sky-sites button"),
@@ -358,7 +388,10 @@ import "@northguild/theme/tokens-aurora.css";
           width: canvas.clientWidth,
           height: canvas.clientHeight,
           colours: TOKENS.map((name) => style.getPropertyValue(name).trim()),
-          site: chosen,
+          // The router may have moved to the other page before the
+          // worker started, so the site is the one now shown.
+          site: chosen < 0 ? -1 : site,
+          pair,
           still: motion.matches,
           hidden: document.hidden,
           targets: pageTargets(),
@@ -399,6 +432,9 @@ import "@northguild/theme/tokens-aurora.css";
           } else {
             site = data.site;
             showChosenSite();
+            try {
+              sessionStorage.setItem(DRAWN_KEY, ids[homeSite(site)] ?? "");
+            } catch {}
           }
           return;
         }
@@ -667,7 +703,7 @@ import "@northguild/theme/tokens-aurora.css";
       // Kept even when it is the site already drawn, which may have come
       // from the time zone or at random.
       try {
-        localStorage.setItem(SITE_KEY, ids[i] ?? "");
+        localStorage.setItem(SITE_KEY, ids[homeSite(i)] ?? "");
       } catch {}
       if (i === site) return;
       site = i;
@@ -682,6 +718,25 @@ import "@northguild/theme/tokens-aurora.css";
       window.setTimeout(() => post?.({ type: "site", site }), 400);
     }),
   );
+
+  // Moving to the other of the home and About pages (Base.astro): the sky
+  // stays up, and turns to the other site if the next page draws it. The
+  // worker cross-fades to it (aurora.worker.ts) while Huginn flies on. The
+  // router takes the next page's <html> attributes, so the site drawn is
+  // written on those too.
+  document.addEventListener("astro:before-swap", (event) => {
+    const next = event.newDocument.documentElement;
+    const nextPair = "skyPair" in next.dataset;
+    if (nextPair !== pair) {
+      pair = nextPair;
+      site = otherSite(site);
+      showChosenSite();
+      details?.scrollTo({ top: 0 });
+      showPick(null);
+      post?.({ type: "site", site, carry: true });
+    }
+    next.dataset.skySite = ids[site] ?? "";
+  });
 </script>
 
 <style>

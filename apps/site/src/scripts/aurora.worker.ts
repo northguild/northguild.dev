@@ -40,7 +40,7 @@ import {
   type RavenSound,
   type ScreenBox,
 } from "./aurora.raven";
-import { SITES, type Site } from "./aurora.sites";
+import { SITES, otherSite, type Site } from "./aurora.sites";
 import {
   PLANETS,
   apply,
@@ -113,6 +113,9 @@ export type AuroraMessage =
       colours: string[];
       /** Index into SITES, or -1 to pick from the browser's time zone. */
       site: number;
+      /** The About page: with no site kept, it draws the other of the one
+          the time zone picks for home. */
+      pair: boolean;
       still: boolean;
       hidden: boolean;
       /** The page's boxes to draw in as the fly-in reaches them (the
@@ -131,7 +134,9 @@ export type AuroraMessage =
        * development); -1 to let it come and go. */
       activity: number;
     }
-  | { type: "site"; site: number }
+  /** `carry`: the page moved in place (Aurora.astro), so Huginn flies on
+      instead of coming in again. */
+  | { type: "site"; site: number; carry?: boolean }
   | { type: "size"; width: number; height: number; targets: PageTarget[] }
   | { type: "still"; still: boolean }
   | { type: "hidden"; hidden: boolean }
@@ -590,6 +595,8 @@ function start(init: Extract<AuroraMessage, { type: "init" }>): void {
   // Without these the sky still runs, just with no raven.
   const ravenProgram = compile(gl, RAVEN_VS, RAVEN_FS);
   const ravenBlit = compile(gl, RAVEN_BLIT_VS, RAVEN_BLIT_FS);
+  // The same blit over the whole frame, for the last site's sky.
+  const fadeBlit = compile(gl, QUAD_VS, RAVEN_BLIT_FS);
 
   const [voidC, spring, cyan, teal, purple, ice, green, red, fringe] =
     parseColours(init.colours);
@@ -731,6 +738,16 @@ function start(init: Extract<AuroraMessage, { type: "init" }>): void {
   const ridgeTex = gl.createTexture();
   let ridgeSpan: [number, number, number] = [0, 0, 0];
   const mostTexels = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  // When the page moves in place to the other site (Aurora.astro), the last
+  // frame of the old one, on unit 4, fades out over the new one's sky.
+  gl.activeTexture(gl.TEXTURE4);
+  const fadeTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, fadeTex);
+  setTextureParams(gl.LINEAR, gl.CLAMP_TO_EDGE);
+  gl.activeTexture(gl.TEXTURE0);
+  const FADE_MS = 1600;
+  // When the fade began (`performance.now()`), or 0 for none.
+  let fadeFrom = 0;
   const planetBuf = gl.createBuffer();
   let starBuf: WebGLBuffer | null = null;
   let starCount = 0;
@@ -1092,7 +1109,10 @@ function start(init: Extract<AuroraMessage, { type: "init" }>): void {
   }
   let width = init.width;
   let height = init.height;
-  moveToSite(init.site < 0 ? siteForTimeZone() : init.site);
+  const picked = siteForTimeZone();
+  moveToSite(
+    init.site >= 0 ? init.site : init.pair ? otherSite(picked) : picked,
+  );
   scope.postMessage({ site: SITES.indexOf(site) });
 
   // Quality levels: 0 full, 1 lower resolution and fewer sky steps, 2 also
@@ -1355,7 +1375,7 @@ function start(init: Extract<AuroraMessage, { type: "init" }>): void {
     gl.disableVertexAttribArray(a);
   }
 
-  function drawFrame(): void {
+  function drawFrame(withRaven = true): void {
     // The real sky turns slowly; refresh it once a second.
     if (readWallClock() - skyAt > 1000) {
       skyAt = wallMs;
@@ -1466,8 +1486,47 @@ function start(init: Extract<AuroraMessage, { type: "init" }>): void {
     if (nearCount) gl.drawArrays(gl.TRIANGLE_STRIP, ridgeCount, nearCount);
     gl.disableVertexAttribArray(r);
 
-    // 5. The raven, in front of everything.
-    if (ravenOk && bird.count) drawRaven(setViewUniforms, tan);
+    // 5. The last site's sky, fading out.
+    if (fadeFrom) drawFade();
+
+    // 6. The raven, in front of everything.
+    if (withRaven && ravenOk && bird.count) drawRaven(setViewUniforms, tan);
+  }
+
+  /** Holds this frame, without the raven, to fade out over the next site. */
+  function holdForFade(): void {
+    if (!fadeBlit) return;
+    drawFrame(false);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, fadeTex);
+    gl.copyTexImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.RGB,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+      0,
+    );
+    gl.activeTexture(gl.TEXTURE0);
+    fadeFrom = performance.now();
+  }
+
+  function drawFade(): void {
+    const k = (performance.now() - fadeFrom) / FADE_MS;
+    if (k >= 1 || !fadeBlit) {
+      fadeFrom = 0;
+      return;
+    }
+    gl.useProgram(fadeBlit);
+    gl.uniform1i(uniformLocation(fadeBlit, "uRaven"), 4);
+    // Eased at both ends, so it leaves gently and settles gently.
+    gl.uniform1f(uniformLocation(fadeBlit, "uAlpha"), 1 - k * k * (3 - 2 * k));
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    drawQuad(fadeBlit);
+    gl.disable(gl.BLEND);
   }
 
   // The raven into its texture with the camera cropped to it, then the
@@ -1731,12 +1790,16 @@ function start(init: Extract<AuroraMessage, { type: "init" }>): void {
   scope.onmessage = ({ data }) => {
     if (level > 2) return;
     if (data.type === "site") {
+      // A still sky just changes; a moving one fades across.
+      if (data.carry && !still && !hidden) holdForFade();
       held = NOTHING;
       // Anything not yet painted in comes in now; the new sky gets its own
       // fly-in once it is up.
       paintTheRest();
-      if (still) bird.reset();
-      else bird.enter(1);
+      if (!data.carry) {
+        if (still) bird.reset();
+        else bird.enter(1);
+      }
       moveToSite(data.site);
       skyAt = readWallClock();
       now = sky(site, skyAt);

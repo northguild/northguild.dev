@@ -2,6 +2,7 @@
 import "@northguild/theme/tokens.css";
 import "@northguild/theme/primitives.css";
 import fontUrl from "@northguild/theme/fonts/michroma-latin-400-normal.woff2?url";
+import { ClientRouter } from "astro:transitions";
 import Header from "../components/Header.astro";
 
 interface Props {
@@ -17,6 +18,9 @@ interface Props {
       no canonical link, so the address cannot be indexed through its
       canonical either. */
   noindex?: boolean;
+  /** Draws the sky the home page is not showing (Aurora.astro): the About
+      page's. */
+  skyPair?: boolean;
 }
 const {
   title,
@@ -24,6 +28,7 @@ const {
   entrance = false,
   jsonLd,
   noindex = false,
+  skyPair = false,
 } = Astro.props;
 
 // Social cards need absolute URLs. The image URL carries the card's hash
@@ -36,7 +41,10 @@ const ogAlt =
 ---
 
 <!doctype html>
-<html lang="en">
+<html
+  lang="en"
+  data-sky-pair={skyPair ? "" : undefined}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -171,6 +179,13 @@ const ogAlt =
         </script>
       )
     }
+    {
+      /* The home and About pages move between each other in place: the
+         header, sky and Huginn stay up, and the page's content draws out
+         and in again. Where the browser has no view transitions the page is
+         just swapped. Every other link loads its page as usual. */
+      entrance && <ClientRouter fallback="swap" />
+    }
   </head>
   <body>
     <Header entrance={entrance} />
@@ -180,9 +195,57 @@ const ogAlt =
   </body>
 </html>
 
+<script>
+  // Before the router moves on, the page's own content goes the way it came
+  // (`ng-leave`); the next page is fetched meanwhile. With reduced motion
+  // the page just moves.
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  document.addEventListener("astro:before-preparation", (event) => {
+    if (reducedMotion.matches) return;
+    const load = event.loader;
+    event.loader = async () => {
+      document.documentElement.classList.add("ng-leave");
+      const leaving = document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation instanceof CSSAnimation &&
+            animation.animationName.startsWith("ng-aurora") &&
+            !(animation.effect as KeyframeEffect | null)?.target?.closest(
+              "[data-ng-shared]",
+            ),
+        );
+      // A page the router brought in drew in by these same animations, and
+      // the browser does not restart an animation whose name stays the same.
+      // Each is wound back to its start, so it plays out again in reverse.
+      for (const animation of leaving) animation.currentTime = 0;
+      await Promise.all([
+        load(),
+        ...leaving.map((animation) => animation.finished.catch(() => {})),
+      ]);
+    };
+  });
+  // A link to a page without the router leaves by a full load. Back then
+  // restores this page from the browser's cache, still drawn out.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) document.documentElement.classList.remove("ng-leave");
+  });
+  // The router swaps in the next page's <html> attributes. Keep the sound
+  // choice the head set, and say the page came in place (`ng-carry`).
+  document.addEventListener("astro:before-swap", (event) => {
+    const next = event.newDocument.documentElement;
+    next.classList.add("ng-carry");
+    const sound = document.documentElement.dataset.sound;
+    if (sound) next.dataset.sound = sound;
+  });
+</script>
+
 <style is:global>
   :root {
     color-scheme: dark;
+    /* The scrollbar's room is kept on every page, so the header does not
+       shift sideways between a short page and a long one. */
+    scrollbar-gutter: stable;
   }
   *,
   *::before,
@@ -203,7 +266,8 @@ const ogAlt =
     padding: var(--gmt-space-6, 2rem) 16px;
   }
   h1,
-  h2 {
+  h2,
+  h3 {
     font-family: var(--gmt-font-display);
     font-weight: 400;
     line-height: 1.25;
@@ -310,6 +374,32 @@ const ogAlt =
   html.ng-await :is(.ng-enter-pane, .ng-enter-text):not(.ng-brushed) {
     animation-name: none;
     opacity: 0;
+  }
+  /* Moved here from the home or About page by the router (`ng-carry`, set
+     below). The header (`data-ng-shared`) is already up and stays; the
+     content draws in by the usual entrance while the sky fades from the
+     last page's to this one's. */
+  html.ng-carry [data-ng-shared] {
+    animation-name: none;
+    opacity: 1;
+  }
+  /* Leaving for the other page (`ng-leave`, set below): the rest goes the
+     way it came, its entrance played backwards, before the router moves
+     on. */
+  html.ng-leave .ng-enter-text:not([data-ng-shared]) {
+    animation-name: ng-aurora-text;
+  }
+  html.ng-leave .ng-enter-pane:not([data-ng-shared]) {
+    animation-name: ng-aurora-pane;
+  }
+  html.ng-leave :is(.ng-enter-pane, .ng-enter-text):not([data-ng-shared]) {
+    mask-size: 300% 100%;
+    mask-repeat: repeat-y;
+    animation-duration: 0.9s;
+    animation-timing-function: cubic-bezier(0.25, 0.6, 0.2, 1);
+    animation-delay: 0s;
+    animation-direction: reverse;
+    animation-fill-mode: forwards;
   }
   /* Coming back (`ng-return`, set in the head): the header is already up
      and stays as it is. The title, intro and cards come in again, by
