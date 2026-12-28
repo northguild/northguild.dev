@@ -32,6 +32,7 @@ import "@northguild/theme/tokens-aurora.css";
   popovertarget="sky-info"
   aria-label="About this sky"
   hidden
+  transition:persist="sky-info-button"
 >
   <svg
     viewBox="0 0 24 24"
@@ -163,7 +164,7 @@ import "@northguild/theme/tokens-aurora.css";
     }
   </dl>
   <p class="sky-footer">
-    Site runs on <a href="/gmt/">@northguild/gmt</a> v{gmtVersion}
+    Site runs on <a href="/gmt/" data-astro-reload>@northguild/gmt</a> v{gmtVersion}
   </p>
   </div>
 </div>
@@ -306,11 +307,6 @@ import "@northguild/theme/tokens-aurora.css";
     if (!el || !isAwaiting() || el.classList.contains("ng-brushed")) {
       return false;
     }
-    // Slid in from the last page by the view transition (Base.astro): it is
-    // already in place.
-    if (page.classList.contains("ng-carry") && "ngCarry" in el.dataset) {
-      return false;
-    }
     lastAngle = angle;
     const a = (angle * Math.PI) / 180;
     const [dx, dy] = [Math.sin(a), -Math.cos(a)];
@@ -392,7 +388,9 @@ import "@northguild/theme/tokens-aurora.css";
           width: canvas.clientWidth,
           height: canvas.clientHeight,
           colours: TOKENS.map((name) => style.getPropertyValue(name).trim()),
-          site: chosen,
+          // The router may have moved to the other page before the
+          // worker started, so the site is the one now shown.
+          site: chosen < 0 ? -1 : site,
           pair,
           still: motion.matches,
           hidden: document.hidden,
@@ -723,8 +721,7 @@ import "@northguild/theme/tokens-aurora.css";
 
   // Moving to the other of the home and About pages (Base.astro): the sky
   // stays up, and turns to the other site if the next page draws it. The
-  // worker draws it at once and Huginn flies on, so the router's fade of
-  // the page (Base.astro) crosses from the old sky to the new. The
+  // worker cross-fades to it (aurora.worker.ts) while Huginn flies on. The
   // router takes the next page's <html> attributes, so the site drawn is
   // written on those too.
   document.addEventListener("astro:before-swap", (event) => {

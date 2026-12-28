@@ -66,10 +66,12 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
         ))
       }
     </ul>
-    <script is:inline>
+    <script is:inline data-astro-rerun>
       "use strict";
       // Shuffles the owners before the first paint, so no one is first by
       // default while GitHub is asked who merged last (scripts/owner-order.ts).
+      // `data-astro-rerun`: the router runs it on every visit, not just the
+      // first.
       {
         const list = document.currentScript.previousElementSibling;
         const owners = Array.from(list.children);
@@ -193,14 +195,20 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
         navigator.share({ title: "NorthGuild", url }).catch(() => {});
         return;
       }
-      navigator.clipboard.writeText(url).then(
-        () => {
-          if (status) status.textContent = "Link copied";
-        },
-        () => {
-          if (status) status.textContent = url;
-        },
-      );
+      const show = (text: string): void => {
+        if (status) status.textContent = text;
+      };
+      // No clipboard on an insecure origin or in some webviews: the link is
+      // shown instead.
+      try {
+        if (!navigator.clipboard) throw new Error("no clipboard");
+        navigator.clipboard.writeText(url).then(
+          () => show("Link copied"),
+          () => show(url),
+        );
+      } catch {
+        show(url);
+      }
     });
   </script>
 

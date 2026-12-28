@@ -210,7 +210,10 @@ const ogAlt =
         .filter(
           (animation) =>
             animation instanceof CSSAnimation &&
-            animation.animationName.startsWith("ng-aurora"),
+            animation.animationName.startsWith("ng-aurora") &&
+            !(animation.effect as KeyframeEffect | null)?.target?.closest(
+              "[data-ng-shared]",
+            ),
         );
       // A page the router brought in drew in by these same animations, and
       // the browser does not restart an animation whose name stays the same.
@@ -221,6 +224,11 @@ const ogAlt =
         ...leaving.map((animation) => animation.finished.catch(() => {})),
       ]);
     };
+  });
+  // A link to a page without the router leaves by a full load. Back then
+  // restores this page from the browser's cache, still drawn out.
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) document.documentElement.classList.remove("ng-leave");
   });
   // The router swaps in the next page's <html> attributes. Keep the sound
   // choice the head set, and say the page came in place (`ng-carry`).
