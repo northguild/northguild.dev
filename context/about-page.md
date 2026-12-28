@@ -74,6 +74,14 @@ the home page's, so switching the site on either page also switches the other.
    worktree, from `src/data/projects.ts`. On the GMT and worktree docs, the
    list is northguild.dev first, then the other project.
 
+## No `sponsor` in names
+
+No class, id or other attribute a stylesheet can select by, heading anchors
+included, contains the word `sponsor`. Ad blockers hide elements named that
+way, so visitors with one would see no way to sponsor us. The sponsor section
+is `support` (`#support`, `.support`, `.support-text`). The words people read,
+and the header heart's `aria-label` and tooltip, stay as they are.
+
 ## Open Source Europe's logo
 
 `public/brand/ose-logo-white.svg` is the white main logo from

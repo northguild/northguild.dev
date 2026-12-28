@@ -110,10 +110,12 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
     document.addEventListener("astro:page-load", showOwners);
   </script>
 
-  <section aria-labelledby="sponsor">
-    <h2 id="sponsor" class="ng-enter-text">Sponsor us</h2>
-    <div class="gmt-glass sponsor ng-enter-pane" data-ng-target="card">
-      <div class="sponsor-text">
+  {/* No class or id here says "sponsor": ad blockers hide elements named
+      that way, and this section with them. */}
+  <section aria-labelledby="support">
+    <h2 id="support" class="ng-enter-text">Sponsor us</h2>
+    <div class="gmt-glass support ng-enter-pane" data-ng-target="card">
+      <div class="support-text">
         <p>
           The best way to support our work is to sponsor us on Open
           Collective. Every sponsorship goes through Open Source Europe, our
@@ -249,10 +251,10 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
   .owner {
     --ng-delay: 0.9s;
   }
-  #sponsor {
+  #support {
     --ng-delay: 1.05s;
   }
-  .sponsor {
+  .support {
     --ng-delay: 1.15s;
   }
   #help {
@@ -304,7 +306,7 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
     gap: 1rem;
   }
   .owner,
-  .sponsor,
+  .support,
   .way {
     --gmt-blur: 4px;
     border: 1px solid var(--gmt-border);
@@ -336,22 +338,22 @@ const OPEN_COLLECTIVE = "https://opencollective.com/northguild";
   .owner a {
     overflow-wrap: anywhere;
   }
-  .sponsor {
+  .support {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
   }
-  .sponsor-text {
+  .support-text {
     flex: 1 1 20rem;
   }
-  .sponsor-text p,
+  .support-text p,
   .way p {
     margin: 0 0 1rem;
     color: var(--gmt-ice-dim);
   }
-  .sponsor-text p:last-child {
+  .support-text p:last-child {
     margin: 0;
   }
   /* Each way to help: its words, then its buttons along the bottom. */
