@@ -244,8 +244,17 @@ const ogAlt =
   :root {
     color-scheme: dark;
     /* The scrollbar's room is kept on every page, so the header does not
-       shift sideways between a short page and a long one. */
+       shift sideways between a short page and a long one. The bar is thin,
+       so the room kept is too: the worktree docs' scrollbar in this site's
+       cyan, a translucent thumb on a clear track. `scrollbar-color` inherits
+       and `scrollbar-width` does not, hence the universal selector for the
+       width. */
     scrollbar-gutter: stable;
+    scrollbar-color: color-mix(in srgb, var(--gmt-cyan) 48%, transparent)
+      transparent;
+  }
+  * {
+    scrollbar-width: thin;
   }
   *,
   *::before,
